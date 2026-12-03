@@ -1,7 +1,5 @@
 package app.lexilabs.basic.ads
 
-import android.app.Activity
-import androidx.annotation.MainThread
 import androidx.annotation.RequiresPermission
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -34,13 +32,14 @@ public actual object BasicAds {
     /**
      * Initializes the Mobile Ads SDK.
      */
-    @MainThread
     @Composable
     @RequiresPermission("android.permission.INTERNET")
     public actual fun Initialize() {
         val context = LocalContext.current
         LaunchedEffect(context) {
-            com.google.android.gms.ads.MobileAds.initialize(context)
+            CoroutineScope(Dispatchers.IO).launch {
+                com.google.android.gms.ads.MobileAds.initialize(context)
+            }
         }
     }
 

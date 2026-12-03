@@ -1,6 +1,5 @@
 package app.lexilabs.basic.ads
 
-import androidx.annotation.MainThread
 import androidx.compose.runtime.Composable
 
 /**
@@ -22,9 +21,8 @@ public expect object BasicAds {
 
     /**
      * Initializes the Mobile Ads SDK.
-     * This method should be called on the main thread as early as possible, ideally on app launch.
+     * This method runs as early as possible, ideally on app launch.
      */
-    @MainThread
     @Composable
     public fun Initialize()
 
