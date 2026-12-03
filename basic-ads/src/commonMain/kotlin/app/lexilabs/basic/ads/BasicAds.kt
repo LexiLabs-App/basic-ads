@@ -6,7 +6,6 @@ import androidx.compose.runtime.Composable
 /**
  * A utility object for initializing and configuring the Mobile Ads SDK.
  */
-@Suppress("unused")
 @DependsOnGoogleMobileAds
 public expect object BasicAds {
     /** The error domain for the Mobile Ads SDK. */

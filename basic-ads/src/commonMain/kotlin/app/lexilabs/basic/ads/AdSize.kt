@@ -9,7 +9,6 @@ import androidx.compose.runtime.Composable
  * @param width The width of the ad in density-independent pixels (dp).
  * @param height The height of the ad in density-independent pixels (dp).
  */
-@Suppress("unused")
 @DependsOnGoogleMobileAds
 public expect class AdSize public constructor(width: Int, height: Int) {
 
