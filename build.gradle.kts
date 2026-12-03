@@ -16,7 +16,7 @@ buildscript {
     dependencies { classpath(libs.dokka.base) }
 }
 
-allprojects {
+project(":basic-ads")  {
     group = "app.lexilabs.basic"
     version = rootProject.libs.versions.ads.get()
 
