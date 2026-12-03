@@ -1,3 +1,6 @@
+> [!IMPORTANT]
+> **Android Ads Update:** Google is replacing the legacy Google Mobile Ads SDK (v25.x)—slated for deprecation in June 2027 and sunset in June 2028—with the GMA Next-Gen SDK. While our Next-Gen integration isn't live yet, it's coming in v2. During the transition, Lexilabs will maintain full backwards compatibility overlapping with Google's dates to ensure a smooth upgrade.
+
 # Basic-Ads
 <img src="images/logo-icon.svg" alt="basic" height="240" align="right"/> 
 
