@@ -13,7 +13,6 @@ package app.lexilabs.basic.ads
  * @see REWARDED_INTERSTITIAL_DEFAULT Default AdUnitId for Rewarded Interstitial ads.
  * @see REWARDED_DEFAULT Default AdUnitId for Rewarded ads.
  */
-@Suppress("unused")
 public expect object AdUnitId {
     /**
      * Selects the appropriate ad unit ID based on the platform at runtime.

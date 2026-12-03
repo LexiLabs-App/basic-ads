@@ -1,12 +1,10 @@
 package app.lexilabs.basic.ads
 
-import androidx.annotation.MainThread
 import androidx.compose.runtime.Composable
 
 /**
  * A utility object for initializing and configuring the Mobile Ads SDK.
  */
-@Suppress("unused")
 @DependsOnGoogleMobileAds
 public expect object BasicAds {
     /** The error domain for the Mobile Ads SDK. */
@@ -23,9 +21,8 @@ public expect object BasicAds {
 
     /**
      * Initializes the Mobile Ads SDK.
-     * This method should be called on the main thread as early as possible, ideally on app launch.
+     * This method runs as early as possible, ideally on app launch.
      */
-    @MainThread
     @Composable
     public fun Initialize()
 

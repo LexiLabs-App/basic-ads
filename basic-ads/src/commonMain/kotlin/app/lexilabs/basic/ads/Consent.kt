@@ -11,7 +11,6 @@ package app.lexilabs.basic.ads
  *
  * @property activity The activity context, required on Android.
  */
-@Suppress("unused")
 @DependsOnGoogleUserMessagingPlatform
 public expect class Consent(activity: Any?) {
 

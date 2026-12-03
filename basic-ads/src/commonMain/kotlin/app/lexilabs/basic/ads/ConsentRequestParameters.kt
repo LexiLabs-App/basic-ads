@@ -9,7 +9,6 @@ package app.lexilabs.basic.ads
  * @see isTagForUnderAgeOfConsent
  * @see Builder
  */
-@Suppress("unused")
 @DependsOnGoogleUserMessagingPlatform
 public expect class ConsentRequestParameters {
 

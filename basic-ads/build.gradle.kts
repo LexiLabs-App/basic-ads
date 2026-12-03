@@ -86,7 +86,11 @@ kotlin {
 
     android {
         namespace = "app.lexilabs.basic.ads"
-        compileSdk = libs.versions.build.sdk.compile.get().toInt()
+        compileSdk {
+            version = release(libs.versions.build.sdk.compile.major.get().toInt()) {
+                minorApiLevel = libs.versions.build.sdk.compile.minor.get().toInt()
+            }
+        }
         minSdk = libs.versions.build.sdk.min.get().toInt()
         withJava()
         withHostTest {}

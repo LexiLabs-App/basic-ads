@@ -37,7 +37,6 @@ package app.lexilabs.basic.ads
  * @see setListeners
  * @see show
  */
-@Suppress("unused")
 @DependsOnGoogleMobileAds
 public expect class RewardedAdHandler(activity: Any?) {
 

@@ -11,7 +11,6 @@ import androidx.compose.runtime.ReadOnlyComposable
  * @see Builder
  * @see DebugGeography
  */
-@Suppress("unused")
 @DependsOnGoogleUserMessagingPlatform
 public expect class ConsentDebugSettings {
 

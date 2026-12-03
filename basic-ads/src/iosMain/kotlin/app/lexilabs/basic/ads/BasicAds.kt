@@ -2,7 +2,6 @@
 
 package app.lexilabs.basic.ads
 
-import androidx.annotation.MainThread
 import androidx.compose.runtime.Composable
 import swiftPMImport.app.lexilabs.basic.basic.ads.GADErrorDomain
 import swiftPMImport.app.lexilabs.basic.basic.ads.GADMobileAds
@@ -29,7 +28,6 @@ public actual object BasicAds {
     public actual val initialized: Boolean =
         GADMobileAds.sharedInstance().initializationStatus.adapterStatusesByClassName.isNotEmpty()
 
-    @MainThread
     @Composable
     public actual fun Initialize() {
         GADMobileAds.sharedInstance().startWithCompletionHandler(null)
