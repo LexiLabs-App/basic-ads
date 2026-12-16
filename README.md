@@ -21,6 +21,9 @@ and there's also [an easy-start template](https://github.com/LexiLabs-App/Exampl
 
 In case you need it, here's the [Basic-Ads API Documentation](https://ads.basic.lexilabs.app)
 
+## Support the project
+Basic-Ads is maintained for free. If it helps your app, please consider [sponsoring the project](https://github.com/sponsors/lexilabs-app) to support its ongoing maintenance. Contributions are welcome too—[open an issue](https://github.com/LexiLabs-App/basic-ads/issues) to report a bug or suggest an improvement, or submit a pull request.
+
 ## Agent Skill
 The [Basic-Ads Agent Skill](skills/basic-ads/SKILL.md) gives AI assistants project-aware guidance for integrating and troubleshooting this library. It contains instructions only; it does not install Basic-Ads or its platform SDK dependencies in your app.
 
