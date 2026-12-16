@@ -21,6 +21,11 @@ and there's also [an easy-start template](https://github.com/LexiLabs-App/Exampl
 
 In case you need it, here's the [Basic-Ads API Documentation](https://ads.basic.lexilabs.app)
 
+## Agent Skill
+The [Basic-Ads Agent Skill](skills/basic-ads/SKILL.md) gives AI assistants project-aware guidance for integrating and troubleshooting this library. It contains instructions only; it does not install Basic-Ads or its platform SDK dependencies in your app.
+
+For instructions on installing it in AI tools, see [Install the Basic-Ads Agent Skill](INSTALL-SKILL-FOR-AI.md).
+
 ## Preparation
 For **Android**, complete the steps in AdMob's instructions:
 
