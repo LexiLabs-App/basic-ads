@@ -9,10 +9,10 @@ For tools that require a ZIP, clone the repository and create an archive contain
 ```bash
 git clone --depth 1 https://github.com/LexiLabs-App/basic-ads.git
 (cd basic-ads/skills && zip -r basic-ads-skill.zip basic-ads)
-(cd basic-ads/skills/basic-ads && zip -r ../../basic-ads-skill-root.zip SKILL.md)
+(cd basic-ads/skills/basic-ads && zip -r ../../basic-ads-skill-root.zip SKILL.md references)
 ```
 
-This creates `basic-ads-skill.zip` with the skill folder included and `basic-ads-skill-root.zip` with `SKILL.md` directly at the archive root.
+This creates `basic-ads-skill.zip` with the skill folder included and `basic-ads-skill-root.zip` with `SKILL.md` and its `references/` folder at the archive root.
 
 ## Base44
 
