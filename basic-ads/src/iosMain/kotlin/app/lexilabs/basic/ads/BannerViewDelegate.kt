@@ -22,43 +22,36 @@ public class BannerViewDelegate(
     private val tag = "BannerViewDelegate"
 
     override fun bannerViewDidReceiveAd(bannerView: GADBannerView) {
-        superclass
         Log.d(tag, "BannerAd received")
         onLoad()
     }
 
     override fun bannerView(bannerView: GADBannerView, didFailToReceiveAdWithError: NSError) {
-        superclass
         Log.d(tag, "failure: ${didFailToReceiveAdWithError.localizedDescription}")
         onFailure(AdException(didFailToReceiveAdWithError.localizedDescription))
     }
 
     override fun bannerViewDidRecordClick(bannerView: GADBannerView) {
-        superclass
         Log.d(tag, "BannerAd clicked")
         onClick()
     }
 
     override fun bannerViewDidRecordImpression(bannerView: GADBannerView) {
-        superclass
         Log.d(tag, "BannerAd left impression")
         onImpression()
     }
 
     override fun bannerViewWillPresentScreen(bannerView: GADBannerView) {
-        superclass
         Log.d(tag, "BannerAd is showing")
         onShown()
     }
 
     override fun bannerViewWillDismissScreen(bannerView: GADBannerView) {
-        superclass
         Log.d(tag, "BannerAd is dismissing soon")
         onWillDismiss()
     }
 
     override fun bannerViewDidDismissScreen(bannerView: GADBannerView) {
-        superclass
         Log.d(tag, "BannerAd dismissed")
         onDismissed()
     }
