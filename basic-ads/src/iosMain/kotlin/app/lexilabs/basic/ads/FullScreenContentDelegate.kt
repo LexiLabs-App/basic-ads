@@ -23,31 +23,26 @@ public class FullScreenContentDelegate(
         ad: GADFullScreenPresentingAdProtocol,
         didFailToPresentFullScreenContentWithError: NSError
     ) {
-        superclass
         Log.d(tag, "failure: ${didFailToPresentFullScreenContentWithError.localizedDescription}")
         onFailure(AdException(didFailToPresentFullScreenContentWithError.localizedDescription))
     }
 
     override fun adDidDismissFullScreenContent(ad: GADFullScreenPresentingAdProtocol) {
-        superclass
         Log.d(tag, "ad dismissed")
         onDismissed()
     }
 
     override fun adDidRecordClick(ad: GADFullScreenPresentingAdProtocol) {
-        superclass
         Log.d(tag, "ad clicked")
         onClick()
     }
 
     override fun adDidRecordImpression(ad: GADFullScreenPresentingAdProtocol) {
-        superclass
         Log.d(tag, "ad made an impression")
         onImpression()
     }
 
     override fun adWillDismissFullScreenContent(ad: GADFullScreenPresentingAdProtocol) {
-        superclass
         // Deliberately does not call onDismissed(). iOS splits dismissal into a will/did pair
         // while Android reports it once, via onAdDismissedFullScreenContent, which corresponds to
         // adDidDismissFullScreenContent above. Calling it here too fired the callback twice.
@@ -55,7 +50,6 @@ public class FullScreenContentDelegate(
     }
 
     override fun adWillPresentFullScreenContent(ad: GADFullScreenPresentingAdProtocol) {
-        superclass
         Log.d(tag, "ad being shown soon")
         onShown()
     }
