@@ -30,24 +30,29 @@ The [Basic-Ads Agent Skill](skills/basic-ads/SKILL.md) gives AI assistants proje
 For instructions on installing it in AI tools, see [Install the Basic-Ads Agent Skill](INSTALL-SKILL-FOR-AI.md).
 
 ## Preparation
-For **Android**, complete the steps in AdMob's instructions:
+
+### Android
+
+Complete the steps in AdMob's instructions:
 
 * [Configure your app](https://developers.google.com/admob/android/quick-start#import_the_mobile_ads_sdk)
 
-For **iOS**, complete the steps in AdMob's instructions:
+### iOS
 
 > [!WARNING]
-> Starting with v1.3.0, Basic-Ads uses Swift Package Manager (SPM) instead of CocoaPods. For architectural details on downstream SPM consumption and linker setup, see the [CocoaPods to SPM Conversion Guide](COCOAPODS-TO-SPM-CONVERSION.md).
-> For instructions for added SPM dependencies instead of using cocoapods, see the [Cocoapods to SPM Migration Instructions](https://kotlinlang.org/docs/multiplatform/multiplatform-cocoapods-spm-migration.html).
+> ***Do NOT add AdMob dependencies for iOS.*** They are [transitively included](basic-ads/build.gradle.kts#L41-53) in Basic-Ads.
+>
+> Starting with v1.3.0, Basic-Ads uses Kotlin's Gradle-based Swift Package Manager (SPM) instead of CocoaPods and Xcode Swift Package Manager.
+>
+> To migrate from cocoapods to SPM dependencies, see the [Cocoapods to SPM Migration Instructions](https://kotlinlang.org/docs/multiplatform/multiplatform-cocoapods-spm-migration.html).
+>
+> For an example Kotlin Multiplatform iOS configuration, see [`example/composeApp/build.gradle.kts`](example/composeApp/build.gradle.kts). It configures the iOS framework for SwiftPM.
 
-* [Import the Mobile Ads SDK](https://developers.google.com/admob/ios/quick-start#import_the_mobile_ads_sdk) (using Swift Package Manager)
+Complete the following steps:
+
+* For Xcode 13+, update your [Custom iOS Target Properties](https://useyourloaf.com/blog/xcode-13-missing-info.plist/) with all the `SKAdNetworkItems` in [Google's AdMob instructions](https://developers.google.com/admob/ios/quick-start#update_your_infoplist_file).  If you are using an earlier version of Xcode, update your Info.plist directly instead.
 
 * [For GDPR Compliance Only] [Import the User Messaging Platform SDK](https://developers.google.com/admob/ios/privacy)
-
-* [Update your Info.plist](https://developers.google.com/admob/ios/quick-start#update_your_infoplist)
-
-> [!NOTE] 
-> For Xcode 13+, you can update your [Custom iOS Target Properties](https://useyourloaf.com/blog/xcode-13-missing-info.plist/).
 
 ### SwiftPM in a Kotlin Multiplatform project
 
@@ -328,8 +333,6 @@ fun CustomConsentAdSlot() {
     }
 }
 ```
-
-`rememberConsent(requestParameters)` submits the configured consent-information request but does not show the form or expose that update's completion/error callbacks. `ConsentPopup(consent)` submits another update using default request parameters, so it is intended for the default-request example above. For a custom request-and-form flow, call `consent.requestConsentInfoUpdate(params = requestParameters, onCompletion = { ... }, onError = { ... })` and then `consent.loadAndShowConsentForm(...)` from `onCompletion`; do not use `ConsentPopup` for that flow. Be aware that `rememberConsent` has already submitted an update; the current convenience API does not provide a single helper that remembers the state and exposes the custom request callbacks. `ConsentPopup`'s `onFailure` callback reports form load/show errors; handle consent-update errors with the `onError` callback on `requestConsentInfoUpdate`.
 
 After the consent-information update, check `consent.privacyOptionsRequired`. If it is true, provide a user-accessible privacy settings action that calls `consent.showPrivacyOptionsForm(...)`:
 
