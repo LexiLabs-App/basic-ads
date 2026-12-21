@@ -7,7 +7,7 @@
 ![GitHub License](https://img.shields.io/github/license/lexilabs-app/basic-ads)
 ![GitHub Release Date](https://img.shields.io/github/release-date/lexilabs-app/basic-ads)
 [![Latest Release](https://img.shields.io/maven-central/v/app.lexilabs.basic/basic-ads?color=blue&label=latest)](https://central.sonatype.com/artifact/app.lexilabs.basic/basic-ads)
-[![Kotlin](https://img.shields.io/badge/Kotlin-2.4.20-7f52ff.svg?style=flat&logo=kotlin)](https://kotlinlang.org)
+[![Kotlin](https://img.shields.io/badge/Kotlin-2.5.0-7f52ff.svg?style=flat&logo=kotlin)](https://kotlinlang.org)
 
 A Kotlin Multiplatform library to rapidly get Google AdMob running on Android and iOS
 
@@ -30,31 +30,50 @@ The [Basic-Ads Agent Skill](skills/basic-ads/SKILL.md) gives AI assistants proje
 For instructions on installing it in AI tools, see [Install the Basic-Ads Agent Skill](INSTALL-SKILL-FOR-AI.md).
 
 ## Preparation
-For **Android**, complete the steps in AdMob's instructions:
+
+### Android
+
+Complete the steps in AdMob's instructions:
 
 * [Configure your app](https://developers.google.com/admob/android/quick-start#import_the_mobile_ads_sdk)
 
-For **iOS**, complete the steps in AdMob's instructions:
+### iOS
 
 > [!WARNING]
-> Starting with v1.3.0, Basic-Ads uses Swift Package Manager (SPM) instead of CocoaPods. For architectural details on downstream SPM consumption and linker setup, see the [CocoaPods to SPM Conversion Guide](COCOAPODS-TO-SPM-CONVERSION.md).
-> For instructions for added SPM dependencies instead of using cocoapods, see the [Cocoapods to SPM Migration Instructions](https://kotlinlang.org/docs/multiplatform/multiplatform-cocoapods-spm-migration.html).
+> ***Do NOT add AdMob dependencies for iOS.*** They are [transitively included](basic-ads/build.gradle.kts#L41-53) in Basic-Ads.
+>
+> Starting with v1.3.0, Basic-Ads uses Kotlin's Gradle-based Swift Package Manager (SPM) instead of CocoaPods and Xcode Swift Package Manager.
+>
+> To migrate from cocoapods to SPM dependencies, see the [Cocoapods to SPM Migration Instructions](https://kotlinlang.org/docs/multiplatform/multiplatform-cocoapods-spm-migration.html).
+>
+> For an example Kotlin Multiplatform iOS configuration, see [`example/composeApp/build.gradle.kts`](example/composeApp/build.gradle.kts). It configures the iOS framework for SwiftPM.
 
-* [Import the Mobile Ads SDK](https://developers.google.com/admob/ios/quick-start#import_the_mobile_ads_sdk) (using Swift Package Manager)
+Complete the following steps:
+
+* For Xcode 13+, update your [Custom iOS Target Properties](https://useyourloaf.com/blog/xcode-13-missing-info.plist/) with all the `SKAdNetworkItems` in [Google's AdMob instructions](https://developers.google.com/admob/ios/quick-start#update_your_infoplist_file).  If you are using an earlier version of Xcode, update your Info.plist directly instead.
 
 * [For GDPR Compliance Only] [Import the User Messaging Platform SDK](https://developers.google.com/admob/ios/privacy)
 
-* [Update your Info.plist](https://developers.google.com/admob/ios/quick-start#update_your_infoplist)
+### SwiftPM in a Kotlin Multiplatform project
 
-> [!NOTE] 
-> For Xcode 13+, you can update your [Custom iOS Target Properties](https://useyourloaf.com/blog/xcode-13-missing-info.plist/).
+When consuming the published Basic-Ads library, add the Google SDK packages to the host iOS app in Xcode as described above; this alone does not require `swiftPMDependencies` or a Gradle integration task.
+
+If your KMP module declares Swift packages with Gradle's `swiftPMDependencies {}` DSL, run `integrateLinkagePackage` after configuring the packages so their products are available to the Xcode app:
+
+```bash
+XCODEPROJ_PATH="/path/to/iosApp.xcodeproj" \
+GRADLE_PROJECT_PATH=":composeApp" \
+./gradlew :composeApp:integrateLinkagePackage
+```
+
+Replace the Xcode project path and Gradle module path with your project's values. If Gradle prints a generated integration command, use that command for your project. The task creates `KotlinMultiplatformLinkedPackage` in the iOS project directory; run it again if you change the SwiftPM products. It is a one-time integration task, not an Xcode build phase.
 
 ## Installation
 * [![Stable Release](https://img.shields.io/github/v/release/LexiLabs-App/basic-ads?filter=!*.*.*-*&label=stable&color=65c663)](https://central.sonatype.com/artifact/app.lexilabs.basic/basic-ads)
-[![Kotlin](https://img.shields.io/badge/Kotlin-2.4.20-7f52ff.svg?style=flat&logo=kotlin)](https://kotlinlang.org)
+[![Kotlin](https://img.shields.io/badge/Kotlin-2.5.0-7f52ff.svg?style=flat&logo=kotlin)](https://kotlinlang.org)
 
 * [![Latest Release](https://img.shields.io/maven-central/v/app.lexilabs.basic/basic-ads?color=yellow&label=latest)](https://central.sonatype.com/artifact/app.lexilabs.basic/basic-ads)
-[![Kotlin](https://img.shields.io/badge/Kotlin-2.4.20-7f52ff.svg?style=flat&logo=kotlin)](https://kotlinlang.org)
+[![Kotlin](https://img.shields.io/badge/Kotlin-2.5.0-7f52ff.svg?style=flat&logo=kotlin)](https://kotlinlang.org)
 
 > [!IMPORTANT] 
 > Don't forget to [check the list of transitive dependencies and versions](VERSIONS.md) to ensure compatibility.
@@ -122,6 +141,17 @@ You can build a `BannerAd` via a `Composable` function:
 fun AdScreen() {
     BannerAd() // Results in a Test Banner Ad being created
 }
+```
+
+The default ad unit IDs are Google's test IDs. Before release, pass your own AdMob ad unit ID; use `AdUnitId.autoSelect` when Android and iOS use different IDs:
+
+```kotlin
+BannerAd(
+    adUnitId = AdUnitId.autoSelect(
+        androidAdUnitId = "YOUR_ANDROID_BANNER_ID",
+        iosAdUnitId = "YOUR_IOS_BANNER_ID"
+    )
+)
 ```
 
 If you want to preload your `BannerAds`, there's a way to do that too:
@@ -258,25 +288,66 @@ val rewardedInterstitialAd by rememberRewardedInterstitialAd(customTargeting = t
 
 ## Consent Requests
 
-> [!TIP] 
-> Consent Popups are typically only required for Californian or International audiences.
-> GDPR is a _very_ in-depth topic, so please begin by reading about [what GDPR is](https://gdpr.eu/) 
-> and [how AdMob complies with GDPR requirements](https://support.google.com/admob/answer/7666366?hl=en).
+Consent requirements depend on your audience, AdMob privacy-message configuration, and applicable laws. Read about [GDPR](https://gdpr.eu/) and [how AdMob complies with GDPR requirements](https://support.google.com/admob/answer/7666366?hl=en), and follow Google's current [UMP guidance](https://developers.google.com/admob).
 
-You can use the `Consent` features of Basic Ads with Composables too:
+For the default request, remember a `Consent` and show the UMP form from a stable part of your UI (not a repeated list item). `ConsentPopup` requests updated consent information and loads/shows a form when one is required. Only request ads when `canRequestAds` is true:
+
 ```kotlin
 // in your 'composeApp/src/commonMain/AdScreen.kt' file
-// You can also configure debugging using the overload version of this function
-// val consent by rememberConsent(debugSettings = ConsentDebugSettings(true))
-val consent by rememberConsent() 
+@OptIn(DependsOnGoogleMobileAds::class, DependsOnGoogleUserMessagingPlatform::class)
+@Composable
+fun ConsentAwareAdSlot() {
+    val consent by rememberConsent()
 
-// Create a ConsentPopup (if available in your region)
-ConsentPopup(consent)
+    ConsentPopup(
+        consent = consent,
+        onFailure = { error -> /* Report or log the error. */ }
+    )
 
-// Check if the user can see ads
-if (consent.canRequestAds) {
-    // Call your ads here
-    InterstitialAd()
+    if (consent.canRequestAds) {
+        BannerAd()
+    }
+}
+```
+
+To customize the consent request, build `ConsentRequestParameters` and pass them to `rememberConsent`. For example, debug geography and test-device settings are useful for testing UMP; do not ship debug settings to production:
+
+```kotlin
+@OptIn(DependsOnGoogleMobileAds::class, DependsOnGoogleUserMessagingPlatform::class)
+@Composable
+fun CustomConsentAdSlot() {
+    val debugSettings = ConsentDebugSettings.builder(
+        debugGeography = ConsentDebugSettings.DebugGeography.DEBUG_GEOGRAPHY_EEA,
+        hashedId = "YOUR_TEST_DEVICE_HASHED_ID",
+        forceTesting = true
+    )
+    val requestParameters = ConsentRequestParameters.Builder()
+        .setConsentDebugSettings(debugSettings)
+        .setTagForUnderAgeOfConsent(false)
+        // iOS only, when required: .setAdMobAppId("YOUR_IOS_ADMOB_APP_ID")
+        .build()
+
+    val consent by rememberConsent(requestParameters = requestParameters)
+    if (consent.canRequestAds) {
+        BannerAd()
+    }
+}
+```
+
+After the consent-information update, check `consent.privacyOptionsRequired`. If it is true, provide a user-accessible privacy settings action that calls `consent.showPrivacyOptionsForm(...)`:
+
+```kotlin
+if (consent.privacyOptionsRequired) {
+    Button(
+        onClick = {
+            consent.showPrivacyOptionsForm(
+                onDismissed = { /* Refresh UI if needed. */ },
+                onError = { error -> /* Report or log the error. */ }
+            )
+        }
+    ) {
+        Text("Privacy options")
+    }
 }
 ```
 
