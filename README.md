@@ -49,6 +49,20 @@ For **iOS**, complete the steps in AdMob's instructions:
 > [!NOTE] 
 > For Xcode 13+, you can update your [Custom iOS Target Properties](https://useyourloaf.com/blog/xcode-13-missing-info.plist/).
 
+### SwiftPM in a Kotlin Multiplatform project
+
+When consuming the published Basic-Ads library, add the Google SDK packages to the host iOS app in Xcode as described above; this alone does not require `swiftPMDependencies` or a Gradle integration task.
+
+If your KMP module declares Swift packages with Gradle's `swiftPMDependencies {}` DSL, run `integrateLinkagePackage` after configuring the packages so their products are available to the Xcode app:
+
+```bash
+XCODEPROJ_PATH="/path/to/iosApp.xcodeproj" \
+GRADLE_PROJECT_PATH=":composeApp" \
+./gradlew :composeApp:integrateLinkagePackage
+```
+
+Replace the Xcode project path and Gradle module path with your project's values. If Gradle prints a generated integration command, use that command for your project. The task creates `KotlinMultiplatformLinkedPackage` in the iOS project directory; run it again if you change the SwiftPM products. It is a one-time integration task, not an Xcode build phase.
+
 ## Installation
 * [![Stable Release](https://img.shields.io/github/v/release/LexiLabs-App/basic-ads?filter=!*.*.*-*&label=stable&color=65c663)](https://central.sonatype.com/artifact/app.lexilabs.basic/basic-ads)
 [![Kotlin](https://img.shields.io/badge/Kotlin-2.5.0-7f52ff.svg?style=flat&logo=kotlin)](https://kotlinlang.org)
@@ -122,6 +136,17 @@ You can build a `BannerAd` via a `Composable` function:
 fun AdScreen() {
     BannerAd() // Results in a Test Banner Ad being created
 }
+```
+
+The default ad unit IDs are Google's test IDs. Before release, pass your own AdMob ad unit ID; use `AdUnitId.autoSelect` when Android and iOS use different IDs:
+
+```kotlin
+BannerAd(
+    adUnitId = AdUnitId.autoSelect(
+        androidAdUnitId = "YOUR_ANDROID_BANNER_ID",
+        iosAdUnitId = "YOUR_IOS_BANNER_ID"
+    )
+)
 ```
 
 If you want to preload your `BannerAds`, there's a way to do that too:
@@ -258,25 +283,68 @@ val rewardedInterstitialAd by rememberRewardedInterstitialAd(customTargeting = t
 
 ## Consent Requests
 
-> [!TIP] 
-> Consent Popups are typically only required for Californian or International audiences.
-> GDPR is a _very_ in-depth topic, so please begin by reading about [what GDPR is](https://gdpr.eu/) 
-> and [how AdMob complies with GDPR requirements](https://support.google.com/admob/answer/7666366?hl=en).
+Consent requirements depend on your audience, AdMob privacy-message configuration, and applicable laws. Read about [GDPR](https://gdpr.eu/) and [how AdMob complies with GDPR requirements](https://support.google.com/admob/answer/7666366?hl=en), and follow Google's current [UMP guidance](https://developers.google.com/admob).
 
-You can use the `Consent` features of Basic Ads with Composables too:
+For the default request, remember a `Consent` and show the UMP form from a stable part of your UI (not a repeated list item). `ConsentPopup` requests updated consent information and loads/shows a form when one is required. Only request ads when `canRequestAds` is true:
+
 ```kotlin
 // in your 'composeApp/src/commonMain/AdScreen.kt' file
-// You can also configure debugging using the overload version of this function
-// val consent by rememberConsent(debugSettings = ConsentDebugSettings(true))
-val consent by rememberConsent() 
+@OptIn(DependsOnGoogleMobileAds::class, DependsOnGoogleUserMessagingPlatform::class)
+@Composable
+fun ConsentAwareAdSlot() {
+    val consent by rememberConsent()
 
-// Create a ConsentPopup (if available in your region)
-ConsentPopup(consent)
+    ConsentPopup(
+        consent = consent,
+        onFailure = { error -> /* Report or log the error. */ }
+    )
 
-// Check if the user can see ads
-if (consent.canRequestAds) {
-    // Call your ads here
-    InterstitialAd()
+    if (consent.canRequestAds) {
+        BannerAd()
+    }
+}
+```
+
+To customize the consent request, build `ConsentRequestParameters` and pass them to `rememberConsent`. For example, debug geography and test-device settings are useful for testing UMP; do not ship debug settings to production:
+
+```kotlin
+@OptIn(DependsOnGoogleMobileAds::class, DependsOnGoogleUserMessagingPlatform::class)
+@Composable
+fun CustomConsentAdSlot() {
+    val debugSettings = ConsentDebugSettings.builder(
+        debugGeography = ConsentDebugSettings.DebugGeography.DEBUG_GEOGRAPHY_EEA,
+        hashedId = "YOUR_TEST_DEVICE_HASHED_ID",
+        forceTesting = true
+    )
+    val requestParameters = ConsentRequestParameters.Builder()
+        .setConsentDebugSettings(debugSettings)
+        .setTagForUnderAgeOfConsent(false)
+        // iOS only, when required: .setAdMobAppId("YOUR_IOS_ADMOB_APP_ID")
+        .build()
+
+    val consent by rememberConsent(requestParameters = requestParameters)
+    if (consent.canRequestAds) {
+        BannerAd()
+    }
+}
+```
+
+`rememberConsent(requestParameters)` submits the configured consent-information request but does not show the form or expose that update's completion/error callbacks. `ConsentPopup(consent)` submits another update using default request parameters, so it is intended for the default-request example above. For a custom request-and-form flow, call `consent.requestConsentInfoUpdate(params = requestParameters, onCompletion = { ... }, onError = { ... })` and then `consent.loadAndShowConsentForm(...)` from `onCompletion`; do not use `ConsentPopup` for that flow. Be aware that `rememberConsent` has already submitted an update; the current convenience API does not provide a single helper that remembers the state and exposes the custom request callbacks. `ConsentPopup`'s `onFailure` callback reports form load/show errors; handle consent-update errors with the `onError` callback on `requestConsentInfoUpdate`.
+
+After the consent-information update, check `consent.privacyOptionsRequired`. If it is true, provide a user-accessible privacy settings action that calls `consent.showPrivacyOptionsForm(...)`:
+
+```kotlin
+if (consent.privacyOptionsRequired) {
+    Button(
+        onClick = {
+            consent.showPrivacyOptionsForm(
+                onDismissed = { /* Refresh UI if needed. */ },
+                onError = { error -> /* Report or log the error. */ }
+            )
+        }
+    ) {
+        Text("Privacy options")
+    }
 }
 ```
 
