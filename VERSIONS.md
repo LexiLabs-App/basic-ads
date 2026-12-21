@@ -2,8 +2,11 @@
 
 Here's a list of the Basic-Ads dependency versions for each release after 0.2.0:
 
+> [!WARNING]
+> Basic-Ads versions 1.3.0 introduces breaking changes for users below Kotlin 2.5.0
+
 | Basic-Ads<br/>Version |   Kotlin    | Compose<br/>Foundation | Annotations | AdMob<br/>Android / iOS | UMP<br/>Android / iOS |
-|:---------------------:|:-----------:|:----------------------:|:-----------:|:-----------------------:|:---------------------:|
+|:----------------------|:-----------|:----------------------|:-----------|:-----------------------:|:---------------------:|
 |         0.2.0         | 2.1.0-Beta1 |       1.7.0-rc01       |    1.8.2    |     23.4.0 / 11.9.0     |           -           |
 |         0.2.1         |  2.1.0-RC2  |         1.7.0          |    1.9.1    |     23.5.0 / 11.9.0     |           -           |
 |         0.2.2         |    2.1.0    |         1.7.1          |    1.9.1    |     23.5.0 / 11.9.0     |           -           |
